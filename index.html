@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ThinkNext</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Caveat:wght@600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Plan — Colour: paper, ink, red marking pen, pencil green, graphite.
+   Type: Bricolage Grotesque (display), Inter (text), JetBrains Mono (student work), Caveat (pen notes).
+   Layout: a marked exercise-book page — worksheet on the left, the tutor's margin notes on the right. */
+:root{
+  --paper:#fbfcff; --grid:#dfe7f5; --ink:#14213d; --ink-2:#51607f; --line:#cdd6ea;
+  --pen:#d7263d; --pen-bg:#fde7ea; --ok:#1b8a4b; --ok-bg:#e1f5e9; --after-bg:#eef1f7;
+  --accent:#1d4ed8; --accent-fg:#ffffff; --card:#ffffff; --hint-bg:#eaf0ff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0f1626; --grid:#1a2440; --ink:#e8edf9; --ink-2:#9aa8c7; --line:#2a3658;
+  --pen:#ff6b7d; --pen-bg:#3a1a24; --ok:#4cd08a; --ok-bg:#12321f; --after-bg:#1a2238;
+  --accent:#7aa2ff; --accent-fg:#0b1220; --card:#151e33; --hint-bg:#18264a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0f1626; --grid:#1a2440; --ink:#e8edf9; --ink-2:#9aa8c7; --line:#2a3658;
+  --pen:#ff6b7d; --pen-bg:#3a1a24; --ok:#4cd08a; --ok-bg:#12321f; --after-bg:#1a2238;
+  --accent:#7aa2ff; --accent-fg:#0b1220; --card:#151e33; --hint-bg:#18264a; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:22px}
+h1{font:800 clamp(2.4rem,6vw,3.8rem)/1 "Bricolage Grotesque",Inter,sans-serif;margin:0;letter-spacing:-.03em}
+h1 span{background:linear-gradient(transparent 62%,var(--pen-bg) 62%);padding:0 .08em}
+.tag{margin:8px 0 0;color:var(--ink-2);max-width:46ch;text-wrap:balance}
+.pill{font:500 13px "JetBrains Mono",monospace;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;color:var(--ink-2)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;box-shadow:0 1px 0 var(--line)}
+h2{font:800 1.15rem "Bricolage Grotesque",Inter,sans-serif;margin:0 0 12px;letter-spacing:-.01em}
+label,.lab{display:block;font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:14px 0 6px}
+textarea,input[type=text],input[type=password]{width:100%;font:400 15px/1.5 "JetBrains Mono",monospace;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical}
+textarea:focus,input:focus,button:focus-visible,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip,.seg button{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip:hover,.seg button:hover{border-color:var(--accent)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:600 15px Inter,sans-serif;border:0;border-radius:8px;padding:11px 18px;cursor:pointer;background:var(--accent);color:var(--accent-fg)}
+.btn.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.full{width:100%;margin-top:16px;font-size:16px;padding:13px}
+details{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;color:var(--ink-2)}
+.work{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}
+.ln{font:400 15px "JetBrains Mono",monospace;padding:7px 10px;border-left:4px solid var(--line);background:var(--after-bg);border-radius:6px;overflow-wrap:anywhere}
+.ln.ok{border-color:var(--ok);background:var(--ok-bg)}
+.ln.bad{border-color:var(--pen);background:var(--pen-bg);position:relative}
+.ln.bad::after{content:"";position:absolute;left:8px;right:8px;bottom:3px;height:3px;border-radius:3px;background:var(--pen);opacity:.7;transform:rotate(-.6deg)}
+.ln.after{opacity:.65}
+.note{font:600 1.45rem/1.15 Caveat,cursive;color:var(--pen);margin:2px 0 8px}
+.out h4{font:800 .95rem "Bricolage Grotesque",Inter,sans-serif;margin:14px 0 4px}
+.out p{margin:0 0 6px}
+.out code{font-family:"JetBrains Mono",monospace;background:var(--after-bg);padding:1px 5px;border-radius:4px}
+.out hr{border:0;border-top:1px dashed var(--line);margin:14px 0}
+.hintbox{background:var(--hint-bg);border-radius:8px;padding:10px 12px;margin:4px 0}
+.muted{color:var(--ink-2);font-size:13px}
+.empty{color:var(--ink-2);padding:8px 0}
+.ver{display:flex;gap:8px;margin-top:6px}.ver input{font-family:"JetBrains Mono",monospace}
+.verdict{margin-top:8px;font-weight:600}.verdict.good{color:var(--ok)}.verdict.no{color:var(--pen)}
+svg text{fill:var(--ink-2);font:11px "JetBrains Mono",monospace}
+footer{margin-top:26px;color:var(--ink-2);font-size:13px;max-width:80ch}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <h1>Think<span>Next</span></h1>
+    <p class="tag">Stop copying. Start thinking. Write your own steps and ThinkNext marks the exact line that went wrong, then nudges you forward without handing over the answer.</p>
+  </div>
+  <div class="pill" id="engine">Offline checker · no key needed</div>
+</header>
+
+<div class="grid">
+  <section class="sheet" aria-labelledby="h-work">
+    <h2 id="h-work">Your worksheet</h2>
+    <div class="lab">Try an example</div>
+    <div class="chips" id="samples"></div>
+
+    <label for="q">Problem</label>
+    <textarea id="q" rows="2"></textarea>
+    <label for="a">Your steps, one per line</label>
+    <textarea id="a" rows="5"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn alt" id="mic" type="button">🎙️ Speak your steps</button>
+      <span class="muted" id="micmsg"></span>
+    </div>
+
+    <div class="lab">Guidance</div>
+    <div class="seg" id="mode" role="group" aria-label="Guidance mode">
+      <button type="button" data-v="hint" aria-pressed="true">Hint only</button>
+      <button type="button" data-v="detail" aria-pressed="false">Show corrected step</button>
+    </div>
+    <div class="lab">Hint strength</div>
+    <div class="seg" id="strength" role="group" aria-label="Hint strength">
+      <button type="button" data-v="gentle" aria-pressed="false">Gentle nudge</button>
+      <button type="button" data-v="clear" aria-pressed="true">Clear pointer</button>
+      <button type="button" data-v="almost" aria-pressed="false">Almost the step</button>
+    </div>
+    <div class="lab">Language</div>
+    <div class="seg" id="lang" role="group" aria-label="Language">
+      <button type="button" data-v="en" aria-pressed="true">English</button>
+      <button type="button" data-v="hi" aria-pressed="false">हिंदी</button>
+      <button type="button" data-v="both" aria-pressed="false">Both</button>
+    </div>
+
+    <button class="btn full" id="go" type="button">Check my work</button>
+
+    <details>
+      <summary>Optional: Gemini AI for any subject, photos of handwriting</summary>
+      <label for="key">Gemini API key (stays in this browser)</label>
+      <input id="key" type="password" autocomplete="off" placeholder="Paste a free key from aistudio.google.com">
+      <label for="img">Photo of handwritten work</label>
+      <input id="img" type="file" accept="image/*">
+      <p class="muted">Needs the hosted page (not the preview). Without a key, the offline checker handles linear equations, percentage growth, averages, “p% of N” and order-preserving de-duplication.</p>
+    </details>
+  </section>
+
+  <section class="sheet" aria-labelledby="h-out" aria-live="polite">
+    <h2 id="h-out">Marked up</h2>
+    <div id="result"><p class="empty">Pick an example and press <strong>Check my work</strong>. Your lines will be marked, and you get one hint.</p></div>
+
+    <div id="after" hidden>
+      <div class="row" style="margin-top:12px">
+        <button class="btn alt" id="speak" type="button">🔊 Read aloud</button>
+        <button class="btn alt" id="stop" type="button">Stop</button>
+      </div>
+      <div id="graph"></div>
+    </div>
+
+    <div class="lab">Think you have the answer? Check it, no spoilers</div>
+    <div class="ver"><input id="final" type="text" inputmode="decimal" placeholder="e.g. 5"><button class="btn" id="verify" type="button">Check</button></div>
+    <div class="verdict" id="verdict"></div>
+    <p class="muted" id="count"></p>
+  </section>
+</div>
+
+<footer>Offline mode is rule-based and covers five problem types. Hints from Gemini can occasionally be wrong. Hint-only mode reduces spoilers but cannot guarantee them.</footer>
+</div>
+
+<script>
+// ==CHECKER START==
+const NUM="-?\\d+(?:\\.\\d+)?";
+const toNum=s=>{s=s.replace(/ /g,"");if(s===""||s==="+")return 1;if(s==="-")return -1;return parseFloat(s)};
+const fmt=v=>Number.isInteger(v)?String(v):String(+v.toFixed(2));
+const nums=(s)=>[...s.matchAll(/-?\d+(?:\.\d+)?/g)].map(m=>parseFloat(m[0]));
+const lines=t=>t.split("\n").map(s=>s.trim()).filter(Boolean);
+
+function linearParams(q){
+  const m=q.match(/(-?\d*\.?\d*)\s*x\s*([+-])\s*(\d+\.?\d*)\s*=\s*(-?\d+\.?\d*)/);
+  if(!m)return null;const a=toNum(m[1]);if(a===0)return null;
+  return [a,parseFloat(m[3])*(m[2]==="+"?1:-1),parseFloat(m[4])];
+}
+function _linear(q,att){
+  const p=linearParams(q);if(!p)return null;const[a,b,c]=p;const xt=(c-b)/a;
+  const right=[];let bad=null;const st=lines(att);
+  for(let i=0;i<st.length;i++){
+    const m=st[i].match(/(-?\d*\.?\d*)\s*x\s*=\s*(-?\d+\.?\d*)\s*$/);if(!m)continue;
+    const k=toNum(m[1]),v=parseFloat(m[2]);
+    if(Math.abs(k*xt-v)<1e-9)right.push(i+1);else{bad=[i+1,k,v];break}
+  }
+  if(!bad)return right.length?{ok:true,right,step:null,kind:"ok",answer:fmt(xt)}:null;
+  const[i,k,v]=bad;const sign=Math.abs(v-k*((c+b)/a))<1e-9;
+  return{ok:false,right,step:i,kind:sign?"sign":"calc",answer:fmt(xt),fix:`${fmt(a)}x = ${fmt(c-b)}`};
+}
+function _growth(q,att){
+  q=q.replace(/,/g,"");const m=q.match(/from\D{0,6}(\d+(?:\.\d+)?)[\s\S]{0,40}?to\D{0,6}(\d+(?:\.\d+)?)/i);
+  if(!m||!/percent/i.test(q))return null;const old=parseFloat(m[1]),nw=parseFloat(m[2]);
+  const dens=[...att.replace(/,/g,"").matchAll(/\/\s*\(?\s*(\d+(?:\.\d+)?)/g)].map(x=>parseFloat(x[1]));
+  if(!dens.length)return null;const ans=(nw-old)/old*100;
+  if(dens.some(d=>Math.abs(d-nw)<1e-9)&&old!==nw)return{ok:false,right:[1],step:2,kind:"base",answer:fmt(ans)+"%"};
+  if(dens.some(d=>Math.abs(d-old)<1e-9))return{ok:true,right:[1,2],step:null,kind:"ok",answer:fmt(ans)+"%"};
+  return null;
+}
+function _dedupe(q,att){
+  const ql=q.toLowerCase(),al=att.toLowerCase();
+  if(!ql.includes("duplicate")||!ql.includes("order"))return null;
+  if(/list\(\s*set\(|set\(\s*\w+\s*\)/.test(al)&&!al.includes("seen")&&!al.includes("dict.fromkeys"))return{ok:false,right:[],step:1,kind:"set",answer:""};
+  if(al.includes("seen")||al.includes("dict.fromkeys"))return{ok:true,right:[1],step:null,kind:"ok",answer:""};
+  return null;
+}
+function avgList(q){
+  const m=q.match(/(?:average|mean)\s+of\s+([^?]*)/i);if(!m)return null;
+  const n=[...m[1].replace(/,/g," ").matchAll(/\d+(?:\.\d+)?/g)].map(x=>parseFloat(x[0]));
+  return n.length>=2?n:null;
+}
+function _average(q,att){
+  const n=avgList(q);if(!n)return null;const S=n.reduce((x,y)=>x+y,0),N=n.length;
+  const right=[];const st=lines(att);
+  for(let i=0;i<st.length;i++){const s=st[i];
+    if(s.includes("+")&&s.includes("=")){
+      const r=s.split("=").pop().match(/-?\d+(?:\.\d+)?/g);
+      if(r&&Math.abs(parseFloat(r[r.length-1])-S)>1e-9)return{ok:false,right,step:i+1,kind:"avgsum",answer:fmt(S/N)};
+      right.push(i+1);continue}
+    const d=s.match(/[\/÷]\s*\(?\s*(\d+(?:\.\d+)?)/);
+    if(d){if(Math.abs(parseFloat(d[1])-N)>1e-9)return{ok:false,right,step:i+1,kind:"avgcount",answer:fmt(S/N)};right.push(i+1)}
+  }
+  return right.length?{ok:true,right,step:null,kind:"ok",answer:fmt(S/N)}:null;
+}
+function pctParams(q){const m=q.replace(/,/g,"").match(/(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)/i);return m?[parseFloat(m[1]),parseFloat(m[2])]:null}
+function _percent(q,att){
+  const p=pctParams(q);if(!p)return null;const[P,N]=p,E=P*N/100;const okv=[E,P/100,N*P,N/100,P*N];
+  const right=[];const st=lines(att);
+  for(let i=0;i<st.length;i++){const s=st[i];if(!s.includes("="))continue;
+    const r=s.split("=").pop().replace(/,/g,"").match(/-?\d+(?:\.\d+)?/g);if(!r)continue;
+    const v=parseFloat(r[r.length-1]);
+    if(okv.some(o=>Math.abs(v-o)<1e-6))right.push(i+1);else return{ok:false,right,step:i+1,kind:"pct",answer:fmt(E)};
+  }
+  return right.length?{ok:true,right,step:null,kind:"ok",answer:fmt(E)}:null;
+}
+function diagnose(q,a){for(const f of[_linear,_growth,_dedupe,_average,_percent]){const r=f(q,a);if(r)return r}return null}
+
+const MSG={en:{
+ right:"✅ What you did right",gap:"⚠️ Where the mistake is",hint:"💡 Your next step",recap:"📘 Core idea",
+ ok_right:"Every step you wrote checks out (steps: {s}).",ok_gap:"No mistake found. Your reasoning is consistent.",ok_hint:"Substitute your result back into the original problem to confirm it.",ok_recap:"Verifying by substitution is the fastest way to self-check.",
+ some_right:"Step(s) {s} are correct.",none_right:"You picked a sensible starting approach.",
+ sign_gap:"Step {i} has a **sign error**: when a number crosses the `=` sign it must do the *opposite* operation.",
+ sign_hint:"Look at the constant next to x. If it is added on the left, what operation removes it from the left side? Redo Step {i} with that operation.",
+ sign_fix:"Correct step: `{fix}`. Final answer: **x = {ans}**.",sign_recap:"To isolate x, undo each operation with its inverse (+ becomes −, × becomes ÷).",
+ calc_gap:"Step {i} does not stay equal to the original equation. Check the arithmetic there.",calc_hint:"Plug your Step {i} value back into the original equation. Do both sides still match?",
+ calc_fix:"Correct step: `{fix}`. Final answer: **x = {ans}**.",calc_recap:"Each line must be equivalent to the line before it.",
+ base_gap:"Step {i} divides by the **new** value. Percentage growth is measured against the **starting** value.",base_hint:"Which quarter is the baseline, Q1 or Q2? Redo the division with that number as the denominator.",
+ base_fix:"Correct answer: **{ans}**.",base_recap:"Growth % = (new − old) ÷ old × 100.",
+ set_gap:"Step 1 uses `set()`, but a set does **not guarantee the original order**, so the requirement is broken.",
+ set_hint:"Keep a separate `seen` collection and build a new list while looping. Add an item only if it is not in `seen` yet.",
+ set_fix:"Approach: loop over nums, check `seen`, append to result, then add to `seen`.",set_recap:"Sets remove duplicates but are unordered; track seen items while iterating to keep order.",
+ avgsum_gap:"Step {i}: the sum you wrote does not match the numbers being added. Re-add them carefully.",avgsum_hint:"Add the numbers again in pairs, or from the other end, and compare with your total.",
+ avgsum_fix:"Correct approach: sum all values, then divide by how many there are. Answer: **{ans}**.",avgsum_recap:"Average = (sum of all values) ÷ (how many values).",
+ avgcount_gap:"Step {i} divides by the wrong count. You must divide by the **number of values**.",avgcount_hint:"Count how many numbers the question lists. Use exactly that count as the divisor.",
+ avgcount_fix:"Correct answer: **{ans}**.",avgcount_recap:"Average = (sum of all values) ÷ (how many values).",
+ pct_gap:"Step {i} gives a value that does not follow from the percentage rule.",pct_hint:"“Percent” means “per hundred”. First divide the percentage by 100, then apply it to the number.",
+ pct_fix:"Correct answer: **{ans}**.",pct_recap:"p% of N = p ÷ 100 × N.",
+ unsupported:"Offline mode checks linear equations (ax + b = c), percentage growth, averages, “p% of N” and order-preserving de-duplication. Add a free Gemini key (hosted page) for any other problem."},
+hi:{
+ right:"✅ आपने क्या सही किया",gap:"⚠️ गलती कहाँ है",hint:"💡 अगला कदम",recap:"📘 मूल बात",
+ ok_right:"आपके सभी स्टेप सही हैं (स्टेप: {s})।",ok_gap:"कोई गलती नहीं मिली। आपका तर्क सही है।",ok_hint:"अपने उत्तर को मूल प्रश्न में रखकर जाँच लें।",ok_recap:"उत्तर वापस रखकर जाँचना सबसे तेज़ तरीका है।",
+ some_right:"स्टेप {s} सही हैं।",none_right:"आपने शुरुआत का तरीका सही चुना।",
+ sign_gap:"स्टेप {i} में **चिह्न (sign) की गलती** है: जब कोई संख्या `=` के पार जाती है तो उसकी *उल्टी* क्रिया होती है।",
+ sign_hint:"x के पास वाली संख्या देखें। अगर वह बाईं ओर जुड़ी है, तो उसे हटाने के लिए कौन सी क्रिया करनी होगी? स्टेप {i} दोबारा करें।",
+ sign_fix:"सही स्टेप: `{fix}`। अंतिम उत्तर: **x = {ans}**।",sign_recap:"x अकेला करने के लिए हर क्रिया की उल्टी क्रिया करें (+ ↔ −, × ↔ ÷)।",
+ calc_gap:"स्टेप {i} मूल समीकरण के बराबर नहीं रहा। वहाँ गणना जाँचें।",calc_hint:"स्टेप {i} का मान मूल समीकरण में रखकर देखें, क्या दोनों पक्ष बराबर हैं?",
+ calc_fix:"सही स्टेप: `{fix}`। अंतिम उत्तर: **x = {ans}**।",calc_recap:"हर पंक्ति पिछली पंक्ति के बराबर होनी चाहिए।",
+ base_gap:"स्टेप {i} में **नए** मान से भाग दिया गया है। प्रतिशत वृद्धि **शुरुआती** मान के आधार पर निकलती है।",base_hint:"आधार कौन सी तिमाही है, Q1 या Q2? उसी संख्या से भाग देकर दोबारा करें।",
+ base_fix:"सही उत्तर: **{ans}**।",base_recap:"वृद्धि % = (नया − पुराना) ÷ पुराना × 100।",
+ set_gap:"स्टेप 1 में `set()` है, पर set **मूल क्रम की गारंटी नहीं देता**, इसलिए शर्त टूट जाती है।",
+ set_hint:"एक अलग `seen` संग्रह रखें और लूप में नई सूची बनाएँ। आइटम तभी जोड़ें जब वह `seen` में न हो।",
+ set_fix:"तरीका: nums पर लूप, `seen` जाँचें, result में जोड़ें, फिर `seen` में डालें।",set_recap:"Set डुप्लिकेट हटाता है पर क्रम नहीं रखता; क्रम के लिए लूप में seen ट्रैक करें।",
+ avgsum_gap:"स्टेप {i}: आपका जोड़ दी गई संख्याओं से मेल नहीं खाता। दोबारा जोड़ें।",avgsum_hint:"संख्याओं को जोड़ियों में या उल्टे क्रम से दोबारा जोड़कर अपने योग से मिलाएँ।",
+ avgsum_fix:"सही तरीका: सब जोड़ें, फिर संख्याओं की गिनती से भाग दें। उत्तर: **{ans}**।",avgsum_recap:"औसत = (सभी मानों का योग) ÷ (मानों की संख्या)।",
+ avgcount_gap:"स्टेप {i} में गलत संख्या से भाग दिया गया है। **मानों की गिनती** से भाग देना होता है।",avgcount_hint:"गिनें कि प्रश्न में कितनी संख्याएँ हैं। भाजक ठीक वही गिनती होनी चाहिए।",
+ avgcount_fix:"सही उत्तर: **{ans}**।",avgcount_recap:"औसत = (सभी मानों का योग) ÷ (मानों की संख्या)।",
+ pct_gap:"स्टेप {i} का मान प्रतिशत के नियम से नहीं निकलता।",pct_hint:"“प्रतिशत” यानी “प्रति सैकड़ा”। पहले प्रतिशत को 100 से भाग दें, फिर संख्या पर लगाएँ।",
+ pct_fix:"सही उत्तर: **{ans}**।",pct_recap:"N का p% = p ÷ 100 × N।",
+ unsupported:"ऑफ़लाइन मोड रैखिक समीकरण, प्रतिशत वृद्धि, औसत, “N का p%” और क्रम बचाकर डुप्लिकेट हटाना जाँचता है। बाकी के लिए hosted पेज पर मुफ़्त Gemini key डालें।"}};
+const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(_,k)=>o[k]??"");
+function renderOne(r,L,reveal){
+  const M=MSG[L],o={i:r.step,s:r.right.join(", "),ans:r.answer||"",fix:r.fix||""};let right,gap,hint,recap;
+  if(r.kind==="ok"){right=fill(M.ok_right,o);gap=M.ok_gap;hint=M.ok_hint;recap=M.ok_recap}
+  else{right=r.right.length?fill(M.some_right,o):M.none_right;gap=fill(M[r.kind+"_gap"],o);hint=M[r.kind+"_hint"]?fill(M[r.kind+"_hint"],o):"";recap=M[r.kind+"_recap"];
+    if(reveal&&M[r.kind+"_fix"])hint+="\n\n"+fill(M[r.kind+"_fix"],o)}
+  return `#### ${M.right}\n${right}\n\n#### ${M.gap}\n${gap}\n\n#### ${M.hint}\n${hint}\n\n#### ${M.recap}\n${recap}`;
+}
+function analyze(q,a,L,reveal){const r=diagnose(q,a);if(!r)return null;
+  return L==="both"?renderOne(r,"en",reveal)+"\n\n---\n\n"+renderOne(r,"hi",reveal):renderOne(r,L,reveal)}
+function annotate(att,r){return lines(att).map((l,i)=>{const n=i+1;
+  let s="plain";if(r.step===n)s="bad";else if(r.step!==null&&n>r.step)s="after";else if(r.right.includes(n))s="ok";return[l,s]})}
+function checkFinal(q,val){
+  const v=parseFloat(String(val).replace(/[%,\s]/g,""));if(Number.isNaN(v))return null;
+  const p=linearParams(q);if(p)return Math.abs(p[0]*v+p[1]-p[2])<1e-6;
+  const n=avgList(q);if(n)return Math.abs(n.reduce((x,y)=>x+y,0)/n.length-v)<0.01;
+  const pc=pctParams(q);if(pc)return Math.abs(pc[0]*pc[1]/100-v)<0.01;
+  const qq=q.replace(/,/g,"");const m=qq.match(/from\D{0,6}(\d+(?:\.\d+)?)[\s\S]{0,40}?to\D{0,6}(\d+(?:\.\d+)?)/i);
+  if(m&&/percent/i.test(qq)){const o=parseFloat(m[1]),w=parseFloat(m[2]);return Math.abs((w-o)/o*100-v)<0.01}
+  return null;
+}
+// ==CHECKER END==
+
+const SAMPLES=[
+ ["Linear equation",["Solve for x: 2x + 5 = 15","Step 1: 2x = 15 + 5\nStep 2: 2x = 20\nStep 3: x = 10"]],
+ ["Average",["Find the average of 12, 15, 18, 20, 25","Step 1: 12 + 15 + 18 + 20 + 25 = 90\nStep 2: 90 / 4 = 22.5"]],
+ ["Percent of",["What is 15% of 240?","Step 1: 15 * 240 = 3600\nStep 2: 3600 / 10 = 360"]],
+ ["Percentage growth",["Revenue grew from ₹40,000 in Q1 to ₹50,000 in Q2. Calculate percentage growth.","Step 1: Difference = 50000 - 40000 = 10000\nStep 2: Percentage growth = (10000 / 50000) * 100 = 20%"]],
+ ["Python: unique, in order",["Write Python logic to remove duplicates from nums = [3, 1, 3, 2, 1] while keeping the original order.","Step 1: Use set(nums) to remove duplicates.\nStep 2: Convert back with list(set(nums))."]]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const state={mode:"hint",strength:"clear",lang:"en",last:"",tries:0};
+const safe=(f)=>{try{return f()}catch(e){return null}};
+
+function md(t){
+  return esc(t).split("\n").map(l=>{
+    if(l.startsWith("#### "))return `<h4>${l.slice(5)}</h4>`;
+    if(l.trim()==="---")return "<hr>";
+    if(!l.trim())return "";
+    return `<p>${l}</p>`}).join("")
+   .replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/`(.+?)`/g,"<code>$1</code>")
+   .replace(/(<h4>(?:.*?)<\/h4>)(<p>)/g,"$1$2")
+   .replace(/<p>(💡|⚠️)?/g,m=>m)
+   ;
+}
+function wrapHint(h){return h.replace(/(<h4>(?:💡|हिं)?[^<]*(?:next step|अगला कदम)[^<]*<\/h4>)((?:<p>.*?<\/p>)+?)(?=<h4>|<hr>|$)/gi,'$1<div class="hintbox">$2</div>')}
+
+function seg(id,key){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  state[key]=b.dataset.v;[...$(id).children].forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"))})}
+seg("mode","mode");seg("strength","strength");seg("lang","lang");
+
+SAMPLES.forEach(([n,[q,a]],i)=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=n;
+  b.onclick=()=>{$("q").value=q;$("a").value=a;run()};$("samples").appendChild(b)});
+$("q").value=SAMPLES[0][1][0];$("a").value=SAMPLES[0][1][1];
+
+const KEY="thinknext-key";
+$("key").value=safe(()=>localStorage.getItem(KEY))||"";
+$("key").addEventListener("change",()=>{safe(()=>localStorage.setItem(KEY,$("key").value.trim()));engineLabel()});
+function engineLabel(){$("engine").textContent=$("key").value.trim()?"Gemini AI + offline fallback":"Offline checker · no key needed"}
+engineLabel();
+
+function buildPrompt(q,a){
+  const s={gentle:"Give only a very light nudge (a guiding question).",clear:"Point to the exact step and the rule involved, without computing it.",almost:"Describe the next step almost completely, but do not state the final answer."}[state.strength];
+  const rule=state.mode==="hint"?"NEVER reveal the final answer or the fully corrected solution.":"You may show the corrected steps and the final answer.";
+  const lang={en:"English",hi:"Hindi",both:"Hindi and English"}[state.lang];
+  return `You are ThinkNext, a Socratic tutor. Help the learner think, not copy. ${rule} ${s}\nReply in: ${lang}.\n\nProblem:\n${q||"(see the attached image)"}\n\nLearner's attempt:\n${a||"(see the attached image)"}\n\nRespond in Markdown with exactly these 4 sections, each starting with ####:\n#### ✅ What you did right\n#### ⚠️ Where the mistake is (name the exact step)\n#### 💡 Your next step\n#### 📘 Core idea\nKeep it under 180 words.`;
+}
+async function gemini(q,a,key){
+  const parts=[{text:buildPrompt(q,a)}];const f=$("img").files[0];
+  if(f){const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(f)});
+    parts.push({inline_data:{mime_type:f.type||"image/jpeg",data:b64}})}
+  for(const model of["gemini-2.5-flash","gemini-2.0-flash"]){
+    try{
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",
+        headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts}]})});
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      const j=await r.json();const t=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join("");if(t)return t;
+    }catch(e){if(model==="gemini-2.0-flash")throw e}
+  }
+  throw new Error("no answer");
+}
+
+function graph(q){
+  const p=linearParams(q);if(!p||state.mode!=="detail")return"";const[a,b,c]=p,x0=(c-b)/a;
+  const xs=[x0-6,x0+6],ys=[a*xs[0]+b,a*xs[1]+b],lo=Math.min(...ys,c)-1,hi=Math.max(...ys,c)+1;
+  const W=420,H=220,P=34,X=x=>P+(x-xs[0])/(xs[1]-xs[0])*(W-2*P),Y=y=>H-P-(y-lo)/(hi-lo)*(H-2*P);
+  return `<div class="lab">Graph: where both sides meet</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Graph of y = ${fmt(a)}x + ${fmt(b)} and y = ${fmt(c)}">
+  <rect x="0" y="0" width="${W}" height="${H}" fill="none"/>
+  <line x1="${P}" y1="${Y(c)}" x2="${W-P}" y2="${Y(c)}" stroke="#d7263d" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="${X(xs[0])}" y1="${Y(ys[0])}" x2="${X(xs[1])}" y2="${Y(ys[1])}" stroke="#1d4ed8" stroke-width="2.4"/>
+  <circle cx="${X(x0)}" cy="${Y(c)}" r="5.5" fill="#1b8a4b"/>
+  <text x="${X(x0)+9}" y="${Y(c)-9}">x = ${fmt(x0)}</text>
+  <text x="${P}" y="${H-10}">y = ${fmt(a)}x ${b<0?"−":"+"} ${fmt(Math.abs(b))}  (blue)</text>
+  <text x="${W-P}" y="${H-10}" text-anchor="end">y = ${fmt(c)}  (red)</text></svg>`;
+}
+
+async function run(){
+  const q=$("q").value.slice(0,2000),a=$("a").value.slice(0,3000),key=$("key").value.trim(),hasImg=$("img").files.length>0;
+  const out=$("result");
+  if(!hasImg&&(!q.trim()||!a.trim())){out.innerHTML='<p class="empty">Write the problem and at least one step first.</p>';return}
+  $("go").disabled=true;$("go").textContent="Checking…";
+  let text=null,used="Offline checker",note="";
+  if(key||hasImg){
+    if(!key){note="Photo analysis needs a Gemini key (details section).";}
+    else{try{text=await gemini(q,a,key);used="Gemini AI"}catch(e){note="Gemini was not reachable from here ("+e.message+"). Showing the offline check instead."}}
+  }
+  if(text===null&&!hasImg){text=analyze(q,a,state.lang,state.mode==="detail")||MSG[state.lang==="both"?"en":state.lang].unsupported}
+  else if(text===null){text=MSG.en.unsupported}
+  state.last=text;
+  let html="";
+  const r=diagnose(q,a);
+  if(r){
+    const rows=annotate(a,r).map(([l,s])=>`<div class="ln ${s}">${{ok:"✅",bad:"❌",after:"⏸️",plain:"▫️"}[s]} ${esc(l)}</div>`).join("");
+    html+=`<div class="lab" style="margin-top:0">Your work, line by line</div><div class="work">${rows}</div><p class="muted">❌ first wrong step · ⏸️ built on it · ✅ verified</p>`;
+    if(!r.ok)html+=`<div class="note">check this line ↑</div>`;
+  }
+  html+=`<div class="out">${wrapHint(md(text))}</div>`;
+  if(note)html+=`<p class="muted">${esc(note)}</p>`;
+  html+=`<p class="muted">Engine: ${used}</p>`;
+  out.innerHTML=html;$("after").hidden=false;$("graph").innerHTML=graph(q);
+  $("verdict").textContent="";$("verdict").className="verdict";
+  $("go").disabled=false;$("go").textContent="Check my work";
+}
+$("go").onclick=run;
+
+$("verify").onclick=()=>{
+  const v=checkFinal($("q").value,$("final").value),el=$("verdict");
+  if(v===null){el.className="verdict";el.textContent="Enter a number. The final check works for equations, averages, percent and growth problems.";return}
+  state.tries++;
+  if(v){el.className="verdict good";el.textContent=`✅ Correct. You solved it yourself${state.tries>1?" in "+state.tries+" tries":" on the first try"}.`;state.tries=0}
+  else{el.className="verdict no";el.textContent="❌ Not yet. Recheck the marked step and try again."}
+};
+$("final").addEventListener("keydown",e=>{if(e.key==="Enter")$("verify").click()});
+
+function speakText(){
+  const clean=state.last.replace(/[#*`_>|]+/g," ").replace(/[^\w\s.,:;?!()'%=+\/ऀ-ॿ−×÷-]/g," ").replace(/\s+/g," ").trim();
+  if(!("speechSynthesis" in window)){return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean);u.lang=state.lang==="hi"?"hi-IN":"en-IN";u.rate=.95;speechSynthesis.speak(u);
+}
+$("speak").onclick=speakText;$("stop").onclick=()=>safe(()=>speechSynthesis.cancel());
+
+$("mic").onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const msg=$("micmsg");
+  if(!SR){msg.textContent="Speech input needs Chrome or Edge on the hosted page.";return}
+  try{
+    const rec=new SR();rec.lang=state.lang==="hi"?"hi-IN":"en-IN";rec.interimResults=false;
+    msg.textContent="Listening…";
+    rec.onresult=e=>{const t=e.results[0][0].transcript;$("a").value=($("a").value.trim()+"\n"+t).trim();msg.textContent="Added."};
+    rec.onerror=e=>{msg.textContent=e.error==="not-allowed"||e.error==="service-not-allowed"?"Microphone is blocked in this preview. It works on the hosted page.":"Could not hear that. Try again."};
+    rec.onend=()=>{if(msg.textContent==="Listening…")msg.textContent=""};
+    rec.start();
+  }catch(e){msg.textContent="Microphone is not available here."}
+};
+run();
+</script>
+
+</html>
