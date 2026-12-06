@@ -32,7 +32,7 @@ Python, Streamlit, Google Gemini API, pandas
 ## Links to paste
 - Live demo (web app): https://thinknext-tatva-2026-2prbbpwmzd2a8sg6fddrsx.streamlit.app/
 - Source code: https://github.com/Anupmish1974/thinknext-tatva-2026
-- Demo video: <your video link>
+- Demo video: https://youtu.be/HpnunZVu70o
 
 ## Cover image
 doc/banner.png (1600x500) can be used as the submission cover.
