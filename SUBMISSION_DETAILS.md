@@ -30,9 +30,9 @@ Hands-free voice conversation, PDF worksheet annotation, more offline subjects, 
 Python, Streamlit, Google Gemini API, pandas
 
 ## Links to paste
-- Live demo (web app): <your GitHub Pages link>
-- Source code: <your GitHub repo link>
+- Live demo (web app): https://thinknext-tatva-2026-2prbbpwmzd2a8sg6fddrsx.streamlit.app/
+- Source code: https://github.com/Anupmish1974/thinknext-tatva-2026
 - Demo video: <your video link>
 
 ## Cover image
-docs/banner.png (1600x500) can be used as the submission cover.
+doc/banner.png (1600x500) can be used as the submission cover.
